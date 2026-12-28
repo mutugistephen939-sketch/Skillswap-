@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | SkillSwap</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            width: 100%;
+            padding-right: 75px;
+            box-sizing: border-box;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #3478f6;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 8px;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="auth.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <header class="navbar">
+
+        <a href="index.html" class="logo">
+            Skill<span>Swap</span>
+        </a>
+
+        <a href="index.html" class="login-link">
+            Back to Home
+        </a>
+
+    </header>
+
+    <main class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-heading">
+
+                <h1>Welcome Back!</h1>
+
+                <p>
+                    Sign in to continue your learning
+                    and sharing journey.
+                </p>
+
+            </div>
+
+            <form id="loginForm">
+
+                <label for="loginName">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="loginName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="loginEmail">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="loginPassword">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="togglePassword">
+                        Show
+                    </button>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="auth-submit">
+                    Sign In
+                </button>
+
+                <p
+                    id="loginMessage"
+                    class="form-message">
+                </p>
+
+            </form>
+
+            <p class="auth-switch">
+
+                Don't have an account?
+
+                <a href="signup.html">
+                    Create Account
+                </a>
+
+            </p>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <p>
+            © 2026 SkillSwap.
+            Share Skills. Grow Together.
+        </p>
+
+    </footer>
+
+    <script>
+        const passwordInput = document.getElementById("loginPassword");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function() {
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+        });
+    </script>
+
+</body>
+</html>

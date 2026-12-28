@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillSwap | My Profile</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .profile-avatar {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .avatar-initial {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-upload-area {
+            margin: 15px 0 22px;
+        }
+
+        .avatar-upload-area input {
+            display: none;
+        }
+
+        .avatar-upload-area label {
+            display: inline-block;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        #avatarUploadMessage {
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .account-summary-avatar {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #3478f6, #8757e8);
+            color: white;
+            font-weight: bold;
+        }
+
+        .account-summary-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #accountMenuSummary {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="dashboard.html" class="logo">SkillSwap</a>
+
+    <details class="account-dropdown">
+        <summary id="accountMenuSummary">
+            <span class="account-summary-avatar" id="accountAvatar">?</span>
+            <span id="accountDisplayName">My Account</span>
+        </summary>
+
+        <div class="account-menu">
+            <a href="profile.html">My Profile</a>
+            <a href="messages.html">Messages</a>
+            <button id="logoutBtn" type="button">Log Out</button>
+        </div>
+    </details>
+
+    <nav>
+        <a href="dashboard.html">Home</a>
+        <a href="explore.html">Explore Skills</a>
+        <a href="profile.html" class="active">My Profile</a>
+        <a href="messages.html">Messages</a>
+    </nav>
+
+</header>
+
+<main class="profile-page">
+
+    <div class="profile-page-heading">
+        <span>YOUR SKILLS JOURNEY</span>
+        <h1>My Profile</h1>
+        <p>Manage your information, share your knowledge and keep learning.</p>
+    </div>
+
+    <!-- MY PROFILE -->
+    <section class="profile-card">
+
+        <div class="profile-card-heading">
+
+            <div class="profile-avatar" id="profileAvatarContainer">
+                <span id="profileInitial" class="avatar-initial">S</span>
+                <img id="profilePhoto" src="" alt="Your profile picture">
+            </div>
+
+            <div>
+                <h2 id="profileName">My Profile</h2>
+                <p id="profileEmail">Your email address</p>
+            </div>
+
+        </div>
+
+        <!-- PROFILE PHOTO UPLOAD -->
+        <div class="avatar-upload-area">
+
+            <label for="profilePhotoInput">Profile Picture</label>
+
+            <br>
+
+            <input
+                type="file"
+                id="profilePhotoInput"
+                accept="image/png, image/jpeg, image/webp">
+
+            <label for="profilePhotoInput" class="primary-btn">
+                Choose Profile Photo
+            </label>
+
+            <p id="avatarUploadMessage">
+                Choose a clear picture of yourself. You can change it anytime.
+            </p>
+
+        </div>
+
+        <form id="profileForm">
+
+            <div class="form-group">
+                <label for="profileFullName">Full Name</label>
+                <input
+                    type="text"
+                    id="profileFullName"
+                    placeholder="Enter your full name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="profileEmailInput">Email Address</label>
+                <input
+                    type="email"
+                    id="profileEmailInput"
+                    disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="offeredSkills">Skills I Can Offer</label>
+                <textarea
+                    id="offeredSkills"
+                    rows="3"
+                    placeholder="Example: Web development, Photography, Cooking..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="learningSkills">Skills I Want to Learn</label>
+                <textarea
+                    id="learningSkills"
+                    rows="3"
+                    placeholder="Example: Coding, Graphic design, Video editing..."></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Save My Profile
+            </button>
+
+            <p id="profileMessage"></p>
+
+        </form>
+
+    </section>
+
+    <!-- OFFER A SKILL -->
+    <section class="offer-section">
+
+        <div class="offer-heading">
+            <span>SHARE YOUR KNOWLEDGE</span>
+            <h2>Offer a Skill</h2>
+            <p>
+                Teach something you know and help someone
+                develop a new ability.
+            </p>
+        </div>
+
+        <form id="skillForm" class="offer-form">
+
+            <div class="form-group">
+                <label for="skillTitle">What skill can you teach?</label>
+                <input
+                    type="text"
+                    id="skillTitle"
+                    placeholder="Example: Web Development"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="skillDescription">Describe what you can teach</label>
+                <textarea
+                    id="skillDescription"
+                    rows="4"
+                    placeholder="Tell learners what they can expect to learn..."
+                    required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="teachingType">How would you like to teach?</label>
+
+                <select id="teachingType" required>
+                    <option value="">Choose an arrangement</option>
+                    <option value="Free">Free</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Discounted">Discounted</option>
+                    <option value="Open to discussion">Open to discussion / Negotiable</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="skillPrice">Price (if applicable)</label>
+                <input
+                    type="text"
+                    id="skillPrice"
+                    placeholder="Example: KSh 500 per lesson">
+                <small>Leave this empty if your offer is free or negotiable.</small>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Publish My Skill
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <p>© 2026 SkillSwap. Share Skills. Grow Together.</p>
+</footer>
+
+<script>
+document.addEventListener("skillSwapUserReady", async function(event) {
+    const user = event.detail;
+
+    if (!user || !user.id) return;
+
+    const nameElement = document.getElementById("accountDisplayName");
+    const avatarElement = document.getElementById("accountAvatar");
+
+    if (nameElement) {
+        nameElement.textContent = user.name || "My Account";
+    }
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .select("avatar_url")
+            .eq("id", user.id)
+            .single();
+
+        if (error) throw error;
+
+        if (data && data.avatar_url && avatarElement) {
+            avatarElement.innerHTML = "";
+
+            const image = document.createElement("img");
+            image.src = data.avatar_url;
+            image.alt = "Profile picture";
+
+            avatarElement.appendChild(image);
+        } else if (avatarElement) {
+            avatarElement.textContent =
+                (user.name || "S").charAt(0).toUpperCase();
+        }
+
+    } catch (error) {
+        console.error("Account avatar error:", error);
+
+        if (avatarElement) {
+            avatarElement.textContent =
+                (user.name || "S").charAt(0).toUpperCase();
+        }
+    }
+});
+</script>
+
+</body>
+</html>

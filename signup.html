@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | SkillSwap</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            width: 100%;
+            padding-right: 75px;
+            box-sizing: border-box;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #3478f6;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 8px;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="auth.js" defer></script>
+</head>
+
+<body class="auth-page">
+
+    <header class="navbar">
+
+        <a href="index.html" class="logo">
+            Skill<span>Swap</span>
+        </a>
+
+        <a href="index.html" class="login-link">
+            Back to Home
+        </a>
+
+    </header>
+
+    <main class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-heading">
+                <h1>Create Your Account</h1>
+
+                <p>
+                    Join SkillSwap and connect with people
+                    who are ready to share knowledge.
+                </p>
+            </div>
+
+            <form id="signupForm">
+
+                <label for="fullName">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="password">
+                    Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Create a password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-password="password">
+                        Show
+                    </button>
+
+                </div>
+
+                <label for="confirmPassword">
+                    Confirm Password
+                </label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm your password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-password="confirmPassword">
+                        Show
+                    </button>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="auth-submit">
+                    Create My Account
+                </button>
+
+                <p
+                    id="signupMessage"
+                    class="form-message">
+                </p>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="login.html">Sign In</a>
+            </p>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>
+            © 2026 SkillSwap.
+            Share Skills. Grow Together.
+        </p>
+    </footer>
+
+    <script>
+        document.querySelectorAll(".password-toggle").forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                const input = document.getElementById(
+                    button.dataset.password
+                );
+
+                const isHidden = input.type === "password";
+
+                input.type = isHidden ? "text" : "password";
+
+                button.textContent = isHidden ? "Hide" : "Show";
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

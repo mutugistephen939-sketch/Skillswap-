@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillSwap | Home</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase must load before auth.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="notifications.js" defer></script>
+
+    <style>
+        .account-dropdown summary {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+        }
+
+        .account-summary-avatar {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: linear-gradient(135deg, #3478f6, #8757e8);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .account-summary-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* LIVE COMMUNITY SKILLS */
+
+        .community-section {
+            padding: 55px 6%;
+            background: #f5f8ff;
+        }
+
+        .community-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .community-heading span {
+            color: #3478f6;
+            font-weight: bold;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .community-heading h2 {
+            margin: 10px 0;
+            color: #292344;
+        }
+
+        .community-heading p {
+            color: #777;
+        }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .community-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e8edfa;
+            box-shadow: 0 5px 18px rgba(40, 70, 130, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .community-card h3 {
+            color: #292344;
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .community-card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .community-provider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .community-avatar {
+            width: 35px;
+            height: 35px;
+            min-width: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3478f6, #8757e8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .community-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .community-category {
+            display: inline-block;
+            width: fit-content;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #eef3ff;
+            color: #3478f6;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .community-price {
+            color: #245ac5;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .community-contact {
+            display: inline-block;
+            text-align: center;
+            padding: 10px 15px;
+            background: #3478f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: bold;
+            margin-top: auto;
+        }
+
+        .community-contact:hover {
+            background: #245ac5;
+        }
+
+        .community-status {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .community-more {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* MESSAGE NOTIFICATION DOT */
+
+        .notification-badge {
+            display: none;
+            width: 9px;
+            height: 9px;
+            min-width: 9px;
+            border-radius: 50%;
+            background: #ff4757;
+            margin-left: 6px;
+            vertical-align: middle;
+            box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.12);
+        }
+
+        .messages-nav-link {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        @media (max-width: 600px) {
+            .community-section {
+                padding: 40px 5%;
+            }
+
+            .community-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-home">
+
+    <header class="navbar">
+
+        <a href="dashboard.html" class="logo">SkillSwap</a>
+
+        <!-- MAIN NAVIGATION -->
+        <nav>
+            <a href="dashboard.html" class="active">Home</a>
+
+            <a href="explore.html">Explore Skills</a>
+
+            <a href="profile.html">My Profile</a>
+
+            <a href="messages.html" class="messages-nav-link">
+                Messages
+                <span
+                    class="notification-badge"
+                    id="messageNotificationBadge"
+                    style="display:none;">
+                </span>
+            </a>
+        </nav>
+
+        <!-- ACCOUNT DROPDOWN -->
+        <details class="account-dropdown">
+
+            <summary id="accountMenuSummary">
+                <span class="account-summary-avatar" id="accountAvatar">?</span>
+                <span id="accountDisplayName">My Account</span>
+            </summary>
+
+            <div class="account-menu">
+                <a href="profile.html">My Profile</a>
+                <a href="messages.html">Messages</a>
+                <button id="logoutBtn" type="button">Log Out</button>
+            </div>
+
+        </details>
+
+    </header>
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="home-hero">
+
+            <div class="hero-content">
+
+                <span class="hero-tag">
+                    LEARN • TEACH • GROW
+                </span>
+
+                <h1>
+                    Welcome to SkillSwap,
+                    <span id="welcomeName">Friend</span>!
+                </h1>
+
+                <p>
+                    Everyone has something valuable to teach.
+                    Everyone has something new to learn.
+                    Connect with people, exchange knowledge
+                    and grow together.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="explore.html" class="primary-btn">
+                        Explore Skills
+                    </a>
+
+                    <a href="profile.html" class="secondary-btn">
+                        Offer Your Skills
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-art">
+
+                <img
+                    src="skillswap-hero.png"
+                    alt="People sharing skills and learning together"
+                    class="hero-image"
+                >
+
+                <div class="hero-art-card">
+
+                    <div class="art-people">
+                        👩🏽‍💻 🤝 👨🏿‍🎓
+                    </div>
+
+                    <h3>
+                        Knowledge is better when shared.
+                    </h3>
+
+                    <p>
+                        Share what you know.
+                        Discover what you don't.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- DASHBOARD ACTION CARDS -->
+        <section class="home-section">
+
+            <div class="section-heading">
+
+                <span>YOUR SKILLS JOURNEY</span>
+
+                <h2>
+                    What would you like to do today?
+                </h2>
+
+                <p>
+                    Choose where you want to begin.
+                </p>
+
+            </div>
+
+            <div class="home-cards">
+
+                <a href="explore.html" class="home-card">
+
+                    <div class="home-card-icon">🔍</div>
+
+                    <h3>Explore Skills</h3>
+
+                    <p>
+                        Discover new skills and find people
+                        who are ready to share their knowledge.
+                    </p>
+
+                    <strong>Explore now →</strong>
+
+                </a>
+
+                <a href="profile.html" class="home-card">
+
+                    <div class="home-card-icon">🙋</div>
+
+                    <h3>My Profile</h3>
+
+                    <p>
+                        Tell people what you know and what
+                        you would like to learn.
+                    </p>
+
+                    <strong>View profile →</strong>
+
+                </a>
+
+                <a href="profile.html" class="home-card">
+
+                    <div class="home-card-icon">🎓</div>
+
+                    <h3>Offer a Skill</h3>
+
+                    <p>
+                        Share your knowledge and choose
+                        your preferred teaching arrangement.
+                    </p>
+
+                    <strong>Offer a skill →</strong>
+
+                </a>
+
+                <a href="messages.html" class="home-card">
+
+                    <div class="home-card-icon">💬</div>
+
+                    <h3>Messages</h3>
+
+                    <p>
+                        Connect with other learners and
+                        continue your conversations.
+                    </p>
+
+                    <strong>Open messages →</strong>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- LIVE COMMUNITY SKILLS -->
+        <section class="community-section">
+
+            <div class="community-heading">
+
+                <span>FROM THE COMMUNITY</span>
+
+                <h2>Skills People Are Sharing</h2>
+
+                <p>
+                    Discover skills recently published by SkillSwap members.
+                </p>
+
+            </div>
+
+            <div id="communitySkills" class="community-grid">
+
+                <div class="community-status">
+                    Loading community skills...
+                </div>
+
+            </div>
+
+            <div class="community-more">
+
+                <a href="explore.html" class="primary-btn">
+                    Explore All Skills →
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- BOTTOM SECTION -->
+        <section class="home-bottom">
+
+            <h2>Your knowledge has value.</h2>
+
+            <p>
+                Whether you want to teach, learn or both,
+                there's a place for you at SkillSwap.
+            </p>
+
+            <a href="explore.html" class="primary-btn">
+                Start Exploring
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 SkillSwap. Share Skills. Grow Together.
+        </p>
+
+    </footer>
+
+    <script>
+
+        // ==========================================
+        // UPDATE ACCOUNT PHOTO AND NAME
+        // ==========================================
+
+        async function updateDashboardAccount(user) {
+
+            if (!user || !user.id) return;
+
+            const name = user.name || "My Account";
+
+            const nameElement =
+                document.getElementById("accountDisplayName");
+
+            const avatar =
+                document.getElementById("accountAvatar");
+
+            if (nameElement) {
+                nameElement.textContent = name;
+            }
+
+            if (!avatar) return;
+
+            avatar.textContent =
+                name.charAt(0).toUpperCase();
+
+            try {
+
+                const { data, error } = await supabaseClient
+                    .from("profiles")
+                    .select("avatar_url")
+                    .eq("id", user.id)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data && data.avatar_url) {
+
+                    const img = document.createElement("img");
+
+                    img.src = data.avatar_url;
+                    img.alt = "Profile photo";
+
+                    img.onerror = function() {
+
+                        avatar.textContent =
+                            name.charAt(0).toUpperCase();
+
+                    };
+
+                    avatar.replaceChildren(img);
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Could not load account photo:",
+                    error
+                );
+
+            }
+        }
+
+
+        // ==========================================
+        // LOAD REAL COMMUNITY SKILLS FROM SUPABASE
+        // ==========================================
+
+        async function loadCommunitySkills() {
+
+            const container =
+                document.getElementById("communitySkills");
+
+            if (!container) return;
+
+            try {
+
+                const { data: skills, error } = await supabaseClient
+                    .from("skills")
+                    .select(`
+                        id,
+                        title,
+                        description,
+                        category,
+                        price_type,
+                        price_amount,
+                        original_price,
+                        user_id,
+                        created_at
+                    `)
+                    .order("created_at", { ascending: false })
+                    .limit(6);
+
+                if (error) throw error;
+
+                container.replaceChildren();
+
+                if (!skills || skills.length === 0) {
+
+                    container.innerHTML = `
+                        <div class="community-status">
+                            <h3>No community skills yet</h3>
+                            <p>
+                                Be the first to share a skill with the community!
+                            </p>
+                            <a href="profile.html" class="community-contact">
+                                Offer Your Skill
+                            </a>
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                // GET PROVIDER NAMES AND PHOTOS
+
+                const userIds = [
+                    ...new Set(
+                        skills
+                            .map(skill => skill.user_id)
+                            .filter(Boolean)
+                    )
+                ];
+
+                const { data: members, error: memberError } =
+                    await supabaseClient.rpc(
+                        "get_chat_profiles",
+                        { p_user_ids: userIds }
+                    );
+
+                if (memberError) throw memberError;
+
+                const memberMap = new Map();
+
+                (members || []).forEach(member => {
+
+                    memberMap.set(member.id, member);
+
+                });
+
+                // CREATE SKILL CARDS
+
+                skills.forEach(skill => {
+
+                    const member =
+                        memberMap.get(skill.user_id);
+
+                    const memberName =
+                        member?.full_name || "SkillSwap member";
+
+                    const card =
+                        document.createElement("article");
+
+                    card.className = "community-card";
+
+                    // PROVIDER
+
+                    const provider =
+                        document.createElement("div");
+
+                    provider.className = "community-provider";
+
+                    const avatar =
+                        document.createElement("div");
+
+                    avatar.className = "community-avatar";
+
+                    if (member?.avatar_url) {
+
+                        const image =
+                            document.createElement("img");
+
+                        image.src = member.avatar_url;
+                        image.alt = memberName;
+
+                        image.onerror = function() {
+
+                            avatar.textContent =
+                                memberName.charAt(0).toUpperCase();
+
+                        };
+
+                        avatar.appendChild(image);
+
+                    } else {
+
+                        avatar.textContent =
+                            memberName.charAt(0).toUpperCase();
+
+                    }
+
+                    const providerName =
+                        document.createElement("span");
+
+                    providerName.textContent =
+                        "Offered by " + memberName;
+
+                    provider.append(avatar, providerName);
+
+                    // CATEGORY
+
+                    const category =
+                        document.createElement("span");
+
+                    category.className = "community-category";
+
+                    category.textContent =
+                        skill.category || "General skill";
+
+                    // TITLE
+
+                    const title =
+                        document.createElement("h3");
+
+                    title.textContent =
+                        skill.title || "Untitled skill";
+
+                    // DESCRIPTION
+
+                    const description =
+                        document.createElement("p");
+
+                    description.textContent =
+                        skill.description || "No description provided.";
+
+                    // PRICE
+
+                    const price =
+                        document.createElement("div");
+
+                    price.className = "community-price";
+
+                    const priceType =
+                        (skill.price_type || "Free").toLowerCase();
+
+                    if (priceType === "free") {
+
+                        price.textContent = "Free";
+
+                    } else if (priceType === "paid") {
+
+                        price.textContent =
+                            skill.price_amount != null
+                                ? "KSh " + Number(skill.price_amount).toLocaleString()
+                                : "Paid";
+
+                    } else if (priceType === "discounted") {
+
+                        price.textContent =
+                            skill.price_amount != null
+                                ? "Discounted • KSh " + Number(skill.price_amount).toLocaleString()
+                                : "Discounted";
+
+                    } else {
+
+                        price.textContent =
+                            skill.price_type || "Open to discussion";
+
+                    }
+
+                    // CONTACT MEMBER
+
+                    const link =
+                        document.createElement("a");
+
+                    link.href = "messages.html";
+
+                    link.className = "community-contact";
+
+                    link.textContent = "Contact Member →";
+
+                    link.addEventListener("click", function(event) {
+
+                        event.preventDefault();
+
+                        if (!skill.user_id) {
+
+                            alert("Member information is unavailable.");
+                            return;
+
+                        }
+
+                        if (
+                            skill.user_id ===
+                            window.skillSwapCurrentUser?.id
+                        ) {
+
+                            alert("This is your own skill.");
+                            return;
+
+                        }
+
+                        localStorage.setItem(
+                            "skillSwapOpenChat",
+                            JSON.stringify({
+                                userId: skill.user_id,
+                                name: memberName
+                            })
+                        );
+
+                        window.location.href = "messages.html";
+
+                    });
+
+                    // ADD EVERYTHING TO THE CARD
+
+                    card.append(
+                        provider,
+                        category,
+                        title,
+                        description,
+                        price,
+                        link
+                    );
+
+                    container.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Could not load community skills:",
+                    error
+                );
+
+                container.innerHTML = `
+                    <div class="community-status">
+                        We couldn't load community skills right now.
+                        Please refresh the page and try again.
+                    </div>
+                `;
+
+            }
+        }
+
+
+        // ==========================================
+        // START WHEN USER ACCOUNT IS READY
+        // ==========================================
+
+        document.addEventListener(
+            "skillSwapUserReady",
+            function(event) {
+
+                updateDashboardAccount(event.detail);
+
+                loadCommunitySkills();
+
+            }
+        );
+
+        // HANDLE ALREADY-LOADED ACCOUNT
+
+        if (window.skillSwapCurrentUser) {
+
+            updateDashboardAccount(
+                window.skillSwapCurrentUser
+            );
+
+            loadCommunitySkills();
+
+        }
+
+    </script>
+
+</body>
+</html>

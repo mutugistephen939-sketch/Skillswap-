@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillSwap | Explore Skills</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+
+    <style>
+        .account-dropdown summary {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+        }
+
+        .account-summary-avatar {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: linear-gradient(135deg, #3478f6, #8757e8);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .account-summary-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="dashboard.html" class="logo">SkillSwap</a>
+
+    <nav>
+        <a href="dashboard.html">Home</a>
+        <a href="explore.html" class="active">Explore Skills</a>
+        <a href="profile.html">My Profile</a>
+        <a href="messages.html">Messages</a>
+    </nav>
+
+    <details class="account-dropdown">
+
+        <summary id="accountName">
+            <span class="account-summary-avatar" id="accountAvatar">?</span>
+            <span id="accountDisplayName">My Account</span>
+        </summary>
+
+        <div class="account-menu">
+            <a href="profile.html">My Profile</a>
+            <a href="messages.html">Messages</a>
+            <button id="logoutBtn" type="button">Log Out</button>
+        </div>
+
+    </details>
+
+</header>
+
+<main class="explore-page">
+
+    <section class="explore-hero">
+
+        <span>DISCOVER • LEARN • CONNECT</span>
+
+        <h1>Explore Skills</h1>
+
+        <p>
+            Discover something new, meet knowledgeable people
+            and find skills that can help you grow.
+        </p>
+
+        <div class="explore-search">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search for a skill, e.g. coding, photography..."
+                aria-label="Search skills">
+        </div>
+
+    </section>
+
+    <section class="explore-results">
+
+        <div class="explore-results-heading">
+
+            <div>
+                <h2>Skills you can discover</h2>
+                <p>Find something interesting to learn today.</p>
+            </div>
+
+            <span>20 sample skills</span>
+
+        </div>
+
+        <div id="skillsContainer" class="skills-grid">
+            <p>Loading skills...</p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="site-footer">
+    <p>© 2026 SkillSwap. Share Skills. Grow Together.</p>
+</footer>
+
+<script>
+    async function updateExploreAccount(user) {
+
+        if (!user || !user.id) return;
+
+        const name = user.name || "My Account";
+
+        const nameElement = document.getElementById("accountDisplayName");
+        const avatar = document.getElementById("accountAvatar");
+
+        nameElement.textContent = name;
+        avatar.textContent = name.charAt(0).toUpperCase();
+
+        try {
+            const { data, error } = await supabaseClient
+                .from("profiles")
+                .select("avatar_url")
+                .eq("id", user.id)
+                .single();
+
+            if (error) throw error;
+
+            if (data && data.avatar_url) {
+
+                const img = document.createElement("img");
+
+                img.src = data.avatar_url;
+                img.alt = "Profile photo";
+
+                avatar.replaceChildren(img);
+            }
+
+        } catch (error) {
+            console.error("Could not load account photo:", error);
+        }
+    }
+
+    document.addEventListener("skillSwapUserReady", function(event) {
+        updateExploreAccount(event.detail);
+    });
+</script>
+
+</body>
+</html>

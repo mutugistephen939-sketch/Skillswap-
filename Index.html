@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudentHub — Student Productivity Dashboard</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <i data-lucide="graduation-cap"></i>
+          </div>
+          <span class="brand-name">StudentHub</span>
+        </div>
+        <button id="close-sidebar" class="icon-btn mobile-only" aria-label="Close menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="tasks">
+          <i data-lucide="check-square"></i>
+          <span>Task Manager</span>
+        </button>
+        <button class="nav-item" data-section="planner">
+          <i data-lucide="calendar-clock"></i>
+          <span>Study Planner</span>
+        </button>
+        <button class="nav-item" data-section="notes">
+          <i data-lucide="notebook-pen"></i>
+          <span>Study Notes</span>
+        </button>
+        <button class="nav-item" data-section="deadlines">
+          <i data-lucide="alarm-clock"></i>
+          <span>Deadline Tracker</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-card">
+          <div class="progress-card-header">
+            <span>Course Progress</span>
+            <span id="sidebar-progress-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="sidebar-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="reset-demo-btn" class="btn-ghost-sm" title="Restore initial sample data">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Reset Sample Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar" class="icon-btn mobile-only" aria-label="Open menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+            <p id="current-date" class="page-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="theme-toggle" class="theme-btn" aria-label="Toggle Dark Mode">
+            <i data-lucide="moon" id="theme-icon"></i>
+            <span id="theme-label">Dark Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Sections Container -->
+      <main class="content-area">
+        <!-- ==================== 1. DASHBOARD SECTION ==================== -->
+        <section id="section-dashboard" class="view-section active">
+          <!-- Welcome Banner -->
+          <div class="welcome-banner">
+            <div class="welcome-text">
+              <span class="badge-pill">Academic Workspace</span>
+              <h2>Welcome back, Scholar! 👋</h2>
+              <p>Stay focused, organize your coursework, and hit every deadline with confidence.</p>
+            </div>
+            <div class="welcome-actions">
+              <button class="btn btn-white" data-goto="tasks">
+                <i data-lucide="plus"></i> New Assignment
+              </button>
+              <button class="btn btn-outline-white" data-goto="planner">
+                <i data-lucide="calendar"></i> Plan Study
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Overview Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <i data-lucide="book-open"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Assignments</span>
+                <h3 id="stat-total" class="stat-value">0</h3>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <i data-lucide="check-circle-2"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Completed Tasks</span>
+                <h3 id="stat-completed" class="stat-value">0</h3>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon purple">
+                <i data-lucide="hourglass"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Pending Tasks</span>
+                <h3 id="stat-pending" class="stat-value">0</h3>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon amber">
+                <i data-lucide="alert-circle"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Due Within 3 Days</span>
+                <h3 id="stat-upcoming" class="stat-value">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Progress Tracker Card -->
+          <div class="card progress-overview-card">
+            <div class="card-header">
+              <div>
+                <h3>Overall Assignment Completion</h3>
+                <p class="muted-text" id="progress-summary-text">0 of 0 assignments completed</p>
+              </div>
+              <span id="main-progress-badge" class="progress-badge">0%</span>
+            </div>
+            <div class="progress-track large">
+              <div id="main-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Dashboard Two-Column Preview -->
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Upcoming Deadlines</h3>
+                <button class="link-btn" data-goto="deadlines">View All</button>
+              </div>
+              <div id="dashboard-deadlines-list" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Today's Study Sessions</h3>
+                <button class="link-btn" data-goto="planner">Open Planner</button>
+              </div>
+              <div id="dashboard-sessions-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. TASK MANAGER SECTION ==================== -->
+        <section id="section-tasks" class="view-section">
+          <div class="two-col-layout">
+            <!-- Add / Edit Assignment Form -->
+            <div class="card form-card">
+              <div class="card-header">
+                <h3 id="task-form-title">Add New Assignment</h3>
+              </div>
+              <form id="task-form" novalidate>
+                <input type="hidden" id="task-id" />
+
+                <div class="form-group">
+                  <label for="task-title">Assignment Title *</label>
+                  <input type="text" id="task-title" placeholder="e.g., Data Structures Lab Report" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="task-subject">Subject / Course *</label>
+                  <input type="text" id="task-subject" placeholder="e.g., Computer Science" required />
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="task-due">Due Date *</label>
+                    <input type="date" id="task-due" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority">
+                      <option value="Low">Low</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="High">High</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="task-submit-btn" class="btn btn-primary">
+                    <i data-lucide="plus"></i> Save Assignment
+                  </button>
+                  <button type="button" id="task-cancel-btn" class="btn btn-secondary hidden">
+                    Cancel Edit
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Assignment List -->
+            <div class="card">
+              <div class="card-header wrap">
+                <h3>Your Assignments</h3>
+                <div class="filter-pills">
+                  <button class="filter-btn active" data-filter="all">All</button>
+                  <button class="filter-btn" data-filter="pending">Pending</button>
+                  <button class="filter-btn" data-filter="completed">Completed</button>
+                </div>
+              </div>
+              <div id="tasks-list" class="task-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. STUDY PLANNER SECTION ==================== -->
+        <section id="section-planner" class="view-section">
+          <div class="two-col-layout">
+            <!-- Create Study Session Form -->
+            <div class="card form-card">
+              <div class="card-header">
+                <h3>Schedule Study Session</h3>
+              </div>
+              <form id="planner-form" novalidate>
+                <div class="form-group">
+                  <label for="session-topic">Study Topic *</label>
+                  <input type="text" id="session-topic" placeholder="e.g., Calculus Integration Practice" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="session-subject">Subject *</label>
+                  <input type="text" id="session-subject" placeholder="e.g., Mathematics" required />
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="session-date">Date *</label>
+                    <input type="date" id="session-date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="session-time">Start Time *</label>
+                    <input type="time" id="session-time" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="session-duration">Duration (Minutes) *</label>
+                  <input type="number" id="session-duration" min="10" max="480" value="60" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i data-lucide="calendar-plus"></i> Add to Schedule
+                </button>
+              </form>
+            </div>
+
+            <!-- Study Schedule List -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Planned Study Sessions</h3>
+              </div>
+              <div id="planner-list" class="planner-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. STUDY NOTES SECTION ==================== -->
+        <section id="section-notes" class="view-section">
+          <div class="two-col-layout">
+            <!-- Add / Edit Note Form -->
+            <div class="card form-card">
+              <div class="card-header">
+                <h3 id="note-form-title">Create Study Note</h3>
+              </div>
+              <form id="note-form" novalidate>
+                <input type="hidden" id="note-id" />
+
+                <div class="form-group">
+                  <label for="note-title">Note Title *</label>
+                  <input type="text" id="note-title" placeholder="e.g., Chapter 4: Thermodynamics Laws" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="note-subject">Subject Tag *</label>
+                  <input type="text" id="note-subject" placeholder="e.g., Physics" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="note-content">Note Content *</label>
+                  <textarea id="note-content" rows="6" placeholder="Write key formulas, definitions, or lecture takeaways..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="note-submit-btn" class="btn btn-primary">
+                    <i data-lucide="save"></i> Save Note
+                  </button>
+                  <button type="button" id="note-cancel-btn" class="btn btn-secondary hidden">
+                    Cancel Edit
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Saved Notes Grid -->
+            <div class="card">
+              <div class="card-header wrap">
+                <h3>Saved Study Notes</h3>
+                <input type="search" id="note-search" class="search-input" placeholder="Search notes..." />
+              </div>
+              <div id="notes-grid" class="notes-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. DEADLINE TRACKER SECTION ==================== -->
+        <section id="section-deadlines" class="view-section">
+          <div class="deadline-columns">
+            <!-- Overdue Tasks -->
+            <div class="card deadline-box overdue-box">
+              <div class="card-header">
+                <div class="header-with-dot">
+                  <span class="status-dot red"></span>
+                  <h3>Overdue Assignments</h3>
+                </div>
+                <span id="overdue-count" class="count-pill red">0</span>
+              </div>
+              <div id="overdue-list" class="stack-list"></div>
+            </div>
+
+            <!-- Due Soon (Next 7 Days) -->
+            <div class="card deadline-box">
+              <div class="card-header">
+                <div class="header-with-dot">
+                  <span class="status-dot amber"></span>
+                  <h3>Due Soon (Next 7 Days)</h3>
+                </div>
+                <span id="duesoon-count" class="count-pill amber">0</span>
+              </div>
+              <div id="duesoon-list" class="stack-list"></div>
+            </div>
+
+            <!-- Upcoming Later -->
+            <div class="card deadline-box">
+              <div class="card-header">
+                <div class="header-with-dot">
+                  <span class="status-dot blue"></span>
+                  <h3>Upcoming Later</h3>
+                </div>
+                <span id="later-count" class="count-pill blue">0</span>
+              </div>
+              <div id="later-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

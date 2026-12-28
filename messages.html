@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Messages | SkillSwap</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .account-summary-avatar {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #3478f6, #8757e8);
+            color: white;
+            font-weight: bold;
+        }
+
+        .account-summary-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #accountMenuSummary {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="chat.js" defer></script>
+</head>
+
+<body class="messages-page">
+
+    <header class="navbar">
+
+        <a href="dashboard.html" class="logo">
+            Skill<span>Swap</span>
+        </a>
+
+        <details class="account-dropdown">
+
+            <summary id="accountMenuSummary">
+                <span class="account-summary-avatar" id="accountAvatar">?</span>
+                <span id="accountDisplayName">My Account</span>
+            </summary>
+
+            <div class="account-menu">
+                <a href="dashboard.html">Home</a>
+                <a href="explore.html">Explore Skills</a>
+                <a href="profile.html">My Profile</a>
+                <a href="messages.html">Messages</a>
+                <button id="logoutBtn" type="button">Log Out</button>
+            </div>
+
+        </details>
+
+        <div class="message-nav">
+            <a href="dashboard.html" class="secondary-btn">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </header>
+
+    <main class="messages-main">
+
+        <div class="messages-heading">
+            <div>
+                <h1>Your Messages</h1>
+                <p>Connect, communicate and grow together.</p>
+            </div>
+        </div>
+
+        <section class="chat-layout">
+
+            <aside class="chat-sidebar">
+
+                <div class="chat-sidebar-header">
+                    <h2>Conversations</h2>
+
+                    <input
+                        type="search"
+                        id="conversationSearch"
+                        placeholder="Search conversations..."
+                    >
+                </div>
+
+                <div class="chat-list" id="chatList">
+                    <p class="chat-empty">
+                        No conversations yet.
+                    </p>
+                </div>
+
+            </aside>
+
+            <section class="chat-window">
+
+                <div class="chat-header" id="chatHeader">
+                    <div>
+                        <h3>Select a conversation</h3>
+                        <p>Your SkillSwap messages</p>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+
+                    <div class="chat-welcome">
+                        <h2>Welcome to SkillSwap Messages</h2>
+                        <p>Select a conversation to start chatting.</p>
+                    </div>
+
+                </div>
+
+                <form id="chatForm" class="chat-input">
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Write your message..."
+                        autocomplete="off"
+                    >
+
+                    <button type="submit">Send</button>
+
+                </form>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>
+            © 2026 SkillSwap.
+            Share Skills. Grow Together.
+        </p>
+    </footer>
+
+    <script>
+    document.addEventListener("skillSwapUserReady", async function(event) {
+
+        const user = event.detail;
+
+        if (!user || !user.id) return;
+
+        const nameElement = document.getElementById("accountDisplayName");
+        const avatarElement = document.getElementById("accountAvatar");
+
+        if (nameElement) {
+            nameElement.textContent = user.name || "My Account";
+        }
+
+        try {
+            const { data, error } = await supabaseClient
+                .from("profiles")
+                .select("avatar_url")
+                .eq("id", user.id)
+                .single();
+
+            if (error) throw error;
+
+            if (data && data.avatar_url && avatarElement) {
+
+                avatarElement.innerHTML = "";
+
+                const image = document.createElement("img");
+                image.src = data.avatar_url;
+                image.alt = "Profile picture";
+
+                avatarElement.appendChild(image);
+
+            } else if (avatarElement) {
+
+                avatarElement.textContent =
+                    (user.name || "S").charAt(0).toUpperCase();
+
+            }
+
+        } catch (error) {
+
+            console.error("Account avatar error:", error);
+
+            if (avatarElement) {
+                avatarElement.textContent =
+                    (user.name || "S").charAt(0).toUpperCase();
+            }
+
+        }
+
+    });
+    </script>
+
+</body>
+</html>
