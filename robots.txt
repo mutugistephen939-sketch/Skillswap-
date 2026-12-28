@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skillswap-20z9.netlify.app/sitemap.xml
